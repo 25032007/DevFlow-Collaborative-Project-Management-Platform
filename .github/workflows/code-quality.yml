@@ -22,6 +22,14 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate Docker Compose configuration
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - name: Build API Docker image
+        run: docker build -f server/Dockerfile --target production -t devflow-api:ci .
+      - name: Build frontend Docker image
+        run: docker build -f client/Dockerfile -t devflow-frontend:ci .
       - name: Check lint
         run: npm run lint
       - name: Check formatting
