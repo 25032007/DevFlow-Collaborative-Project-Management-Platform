@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import healthRoutes from './routes/health.routes.js';
+import taskRoutes from './routes/task.routes.js';
 import { notFound } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
 
@@ -18,6 +19,7 @@ app.get('/', (_req, res) => res.json({ success: true, message: 'Welcome to DevFl
 // Version new API routes under /api/v1 while preserving the legacy health URL.
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/health', healthRoutes);
+app.use('/api/v1/tasks', taskRoutes);
 app.use(notFound);
 app.use(errorHandler);
 export default app;
