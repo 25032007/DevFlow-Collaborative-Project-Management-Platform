@@ -6,9 +6,13 @@ import healthRoutes from './routes/health.routes.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
 import { createRequestLogger } from './middleware/request-logger.js';
 import passwordResetRoutes from './routes/password-reset.routes.js';
+import registrationRoutes from './routes/registration.routes.js';
+import mentionRoutes from './routes/mention.routes.js';
+import organizationSettingsRoutes from './routes/organization-settings.routes.js';
 import taskRoutes from './routes/task.routes.js';
 import { notFound } from './middleware/not-found.js';
 import { errorHandler } from './middleware/error-handler.js';
+import { sendSuccess } from './utils/api-response.js';
 
 const app = express();
 app.use(requestIdMiddleware);
@@ -43,13 +47,22 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/api', apiLimiter);
-app.get('/', (_req, res) => res.json({ success: true, message: 'Welcome to DevFlow API' }));
+app.get('/', (_req, res) => sendSuccess(res, {
+  message: 'Welcome to DevFlow API',
+  data: { service: 'DevFlow API' },
+}));
 // Version new API routes under /api/v1 while preserving the legacy health URL.
 app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1/auth', passwordResetRoutes);
+app.use('/api/v1/auth', registrationRoutes);
+app.use('/api/v1/organizations', organizationSettingsRoutes);
+app.use('/api/v1/organizations', mentionRoutes);
 app.use('/api/v1/tasks', taskRoutes);
 app.use('/api/v1/projects/:projectId/tasks', taskRoutes);
 app.use('/api/auth', passwordResetRoutes);
+app.use('/api/auth', registrationRoutes);
+app.use('/api/organizations', organizationSettingsRoutes);
+app.use('/api/organizations', mentionRoutes);
 // Legacy aliases remain available while clients migrate to /api/v1.
 app.use('/api/tasks', taskRoutes);
 app.use('/api/projects/:projectId/tasks', taskRoutes);
